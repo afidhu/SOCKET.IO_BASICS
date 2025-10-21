@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Users{
+  user_id       Int      @id @default(autoincrement())
+  username String   @unique
+  password String
+  chats    Chats[]
+  createdAt DateTime @default(now())
+}
+
+model Chats {
+  id        Int      @id @default(autoincrement())
+  socketId  String
+  group     String
+  message   String
+  sender    Int
+  user     Users   @relation(fields: [sender], references: [user_id],onDelete:Cascade)
+  createdAt DateTime @default(now())
+}
+model Groups {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+}
